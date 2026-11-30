@@ -33,16 +33,16 @@ add_action('template_redirect', function () {
   $nomes = [
     'site' => 'Site (QR)', 'site-selo' => 'Site (selos das lojas)', 'loja' => 'Loja física',
     'impresso' => 'Material impresso', 'campanha' => 'Campanha', 'outras' => 'Outras origens',
-    'sem_origem' => 'Sem origem (QRs antigos)',
+    'sem_origem' => 'Tabloide', 'app' => 'App (captura simplificada)', 'avaliacao' => 'Avaliação nas lojas',
   ];
   if ($escuro) {
     $cores = ['site' => '#4CB574', 'site-selo' => '#8FD3A5', 'loja' => '#F1CB0D', 'impresso' => '#E08A1E',
-              'campanha' => '#5FA3E0', 'outras' => '#9AA3AD', 'sem_origem' => '#566872'];
+              'campanha' => '#5FA3E0', 'outras' => '#9AA3AD', 'sem_origem' => '#566872', 'app' => '#A78BFA', 'avaliacao' => '#F472B6'];
     $c_site = '#4CB574'; $c_outros = '#566872'; $c_total = '#F1CB0D';
     $c_os = ['ios' => '#E6EFE9', 'android' => '#4CB574', 'outro' => '#F1CB0D'];
   } else {
     $cores = ['site' => '#24723B', 'site-selo' => '#6BAF7E', 'loja' => '#F1CB0D', 'impresso' => '#E08A1E',
-              'campanha' => '#3B82C4', 'outras' => '#8A8F98', 'sem_origem' => '#C9CED6'];
+              'campanha' => '#3B82C4', 'outras' => '#8A8F98', 'sem_origem' => '#C9CED6', 'app' => '#7C5CD6', 'avaliacao' => '#D6489C'];
     $c_site = '#24723B'; $c_outros = '#C9CED6'; $c_total = '#d4a900';
     $c_os = ['ios' => '#142B1C', 'android' => '#24723B', 'outro' => '#F1CB0D'];
   }
@@ -192,7 +192,7 @@ add_action('template_redirect', function () {
   // ---- cartão "Comparar" ----
   $cmp  = $linha('📲', 'Total de escaneamentos', 'Média de ' . esc_html(number_format($media, 1, ',', '.')) . ' por dia', $geral, $delta($geral, $prev_total));
   $cmp .= $linha('🌐', 'Pelo site', esc_html(number_format($pct, 1, ',', '.')) . '% do total', $site_t, $delta($site_t, $prev_site));
-  $cmp .= $linha('🏬', 'Outros canais', esc_html(number_format($geral ? 100 - $pct : 0, 1, ',', '.')) . '% do total', $outr_t, $delta($outr_t, $prev_outros));
+  $cmp .= $linha('🏬', 'Tabloide', esc_html(number_format($geral ? 100 - $pct : 0, 1, ',', '.')) . '% do total', $outr_t, $delta($outr_t, $prev_outros));
   $cmp .= $linha('🏆', 'Melhor dia', esc_html($melhor['dia']), $melhor['n'], '<span class="dl nd">pico</span>');
 
   // ---- rosca em SVG: passe o mouse numa fatia (ou na legenda) para ver o detalhe no centro ----
@@ -227,13 +227,13 @@ add_action('template_redirect', function () {
       . '<text class="t2" x="100" y="124" text-anchor="middle">' . esc_html($sub) . '</text></g>'
       . $arcs . '</svg></div><ul class="lg">' . $leg . '</ul></div>';
   };
-  $curtos = ['sem_origem' => 'Sem origem', 'site' => 'Site (QR)', 'site-selo' => 'Selos lojas', 'loja' => 'Loja',
-             'impresso' => 'Impresso', 'campanha' => 'Campanha', 'outras' => 'Outras'];
+  $curtos = ['sem_origem' => 'Tabloide', 'site' => 'Site (QR)', 'site-selo' => 'Selos lojas', 'loja' => 'Loja',
+             'impresso' => 'Impresso', 'campanha' => 'Campanha', 'outras' => 'Outras', 'app' => 'App', 'avaliacao' => 'Avaliação'];
   $it_origem = [];
   foreach ($tot_origem as $o => $n) {
     $it_origem[] = [isset($nomes[$o]) ? $nomes[$o] : $o, (int) $n, isset($cores[$o]) ? $cores[$o] : '#9AA3AD', isset($curtos[$o]) ? $curtos[$o] : $o];
   }
-  $pz_site   = $pizza([['Site', $site_t, $c_site], ['Outros', $outr_t, $c_outros]], number_format($pct, 1, ',', '.') . '%', 'do site');
+  $pz_site   = $pizza([['Site', $site_t, $c_site], ['Tabloide', $outr_t, $c_outros]], number_format($pct, 1, ',', '.') . '%', 'do site');
   $pz_origem = $pizza($it_origem, (string) $geral, 'total');
   $pz_os     = $pizza([['iOS', $tot_os['ios'], $c_os['ios']], ['Android', $tot_os['android'], $c_os['android']],
                        ['Outro (desktop/outros)', $tot_os['outro'], $c_os['outro'], 'Outro']], (string) $geral, 'total');
@@ -279,12 +279,12 @@ add_action('template_redirect', function () {
     . ($svg !== '' ? $svg : '<div class="vz">Sem dados no período</div>') . '</div>'
     . '<div class="card cmp"><h2>Comparar</h2>' . $cmp
     . ($tem_prev ? '<div class="foot">vs. ' . $rot_prev . ' (período anterior)</div>' : '') . '</div></div>'
-    . '<div class="g"><div class="card"><h2>Site x Outros</h2>' . $pz_site . '</div>'
+    . '<div class="g"><div class="card"><h2>Site x Tabloide</h2>' . $pz_site . '</div>'
     . '<div class="card"><h2>Por origem</h2>' . $pz_origem . '</div>'
     . '<div class="card"><h2>Por sistema</h2>' . $pz_os . '</div></div>'
-    . '<div class="card"><h2>Detalhe por dia</h2><div class="tw"><table><thead><tr><th>Dia</th><th>Total</th><th>Site</th><th>Outros</th><th>% site</th><th>iOS</th><th>Android</th><th>Outro</th></tr></thead><tbody>'
+    . '<div class="card"><h2>Detalhe por dia</h2><div class="tw"><table><thead><tr><th>Dia</th><th>Total</th><th>Site</th><th>Tabloide</th><th>% site</th><th>iOS</th><th>Android</th><th>Outro</th></tr></thead><tbody>'
     . $linhas . '</tbody></table></div></div>'
-    . '<p class="nota">"Site" soma o QR do site e os selos das lojas. "Outros" inclui loja física, material impresso, campanhas e QRs antigos sem origem. A divisão por origem só existe desde a troca do QR; antes disso os acessos entram como "sem origem".</p>'
+    . '<p class="nota">"Site" soma o QR do site e os selos das lojas. "Tabloide" inclui os acessos sem origem (QRs antigos), loja física, material impresso e campanhas. A divisão por origem só existe desde a troca do QR; antes disso os acessos entram como "Tabloide".</p>'
     . '</div></body></html>';
 
   nocache_headers();
